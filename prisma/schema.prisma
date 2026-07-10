@@ -1,0 +1,50 @@
+// Prisma schema for ed-admin-app
+// Run `npx prisma db push` after editing.
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id           String   @id @default(cuid())
+  email        String   @unique
+  name         String
+  passwordHash String
+  role         String   @default("admin") // "admin" | "superadmin"
+  createdAt    DateTime @default(now())
+}
+
+model Request {
+  id              String       @id @default(cuid())
+  requesterName   String
+  requesterEmail  String
+  requestType     String       // e.g. "Enrollment", "Transcript", "Schedule Change", "Other"
+  description     String
+  priority        String       @default("Medium") // "Low" | "Medium" | "High"
+  status          String       @default("Pending") // "Pending" | "In Progress" | "Resolved"
+  attachments     Attachment[]
+  createdAt       DateTime     @default(now())
+  updatedAt       DateTime     @updatedAt
+
+  @@index([status])
+  @@index([requestType])
+  @@index([createdAt])
+}
+
+model Attachment {
+  id         String   @id @default(cuid())
+  filename   String   // original filename
+  storedName String   // name on disk under public/uploads
+  mimeType   String
+  size       Int
+  request    Request  @relation(fields: [requestId], references: [id], onDelete: Cascade)
+  requestId  String
+  createdAt  DateTime @default(now())
+
+  @@index([requestId])
+}

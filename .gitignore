@@ -1,0 +1,17 @@
+node_modules
+.next
+out
+.env
+.env.local
+*.log
+.DS_Store
+
+# SQLite
+*.db
+*.db-journal
+prisma/dev.db
+prisma/dev.db-journal
+
+# Uploaded attachments (don't commit user data)
+public/uploads/*
+!public/uploads/.gitkeep
